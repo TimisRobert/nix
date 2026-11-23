@@ -3,6 +3,8 @@
   pkgs,
   ...
 }: {
+  imports = [./basalt.nix];
+
   services.displayManager.noctalia-greeter.settings.output = {
     name = "DP-4";
     width = 5120;

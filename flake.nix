@@ -22,6 +22,16 @@
   outputs = inputs @ {nixpkgs, ...}:
     inputs.flake-parts.lib.mkFlake {inherit inputs;} {
       systems = nixpkgs.lib.systems.flakeExposed;
+      perSystem = {system, ...}: {
+        packages = nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          basalt =
+            (import nixpkgs {
+              inherit system;
+              config.allowUnfree = true;
+            }).callPackage
+            ./pkgs/basalt.nix {};
+        };
+      };
       flake = {
         nixosConfigurations = {
           desktop = nixpkgs.lib.nixosSystem {

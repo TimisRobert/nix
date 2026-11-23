@@ -1,3 +1,19 @@
+local function original(name)
+  local file = vim.api.nvim_get_runtime_file("lsp/" .. name .. ".lua", false)[1]
+  return file and dofile(file) or {}
+end
+
+local function uses_native_ts(bufnr)
+  local root = vim.fs.root(bufnr, { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" })
+  if not root then return false end
+  local f = io.open(vim.fs.joinpath(root, "node_modules/typescript/package.json"))
+  if not f then return false end
+  local ok, pkg = pcall(vim.json.decode, f:read "*a")
+  f:close()
+  local version = ok and pkg.version and vim.version.parse(pkg.version)
+  return version ~= nil and version.major >= 7
+end
+
 ---@type LazySpec
 return {
   "AstroNvim/astrolsp",
@@ -14,6 +30,7 @@ return {
       },
       disabled = {
         "ts_ls",
+        "tsc",
       },
       timeout_ms = 1000,
     },
@@ -27,6 +44,7 @@ return {
       "bashls",
       "svelte",
       "ts_ls",
+      "tsc",
       "emmet_ls",
       "tailwindcss",
       "yamlls",
@@ -44,6 +62,22 @@ return {
     },
     ---@diagnostic disable: missing-fields
     config = {
+      ts_ls = {
+        root_dir = function(bufnr, on_dir)
+          if uses_native_ts(bufnr) then return end
+          original("ts_ls").root_dir(bufnr, on_dir)
+        end,
+      },
+      tsc = {
+        cmd = function(dispatchers, config)
+          local bin = vim.fs.joinpath(config.root_dir, "node_modules/.bin/tsc")
+          return vim.lsp.rpc.start({ bin, "--lsp", "--stdio" }, dispatchers)
+        end,
+        root_dir = function(bufnr, on_dir)
+          if not uses_native_ts(bufnr) then return end
+          original("tsc").root_dir(bufnr, on_dir)
+        end,
+      },
       clangd = {
         filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "hpp" },
       },

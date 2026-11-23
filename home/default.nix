@@ -23,6 +23,8 @@
       PROTON_PASS_LINUX_KEYRING = "dbus";
       CARGO_HOME = "${config.xdg.dataHome}/cargo";
       CLAUDE_CONFIG_DIR = "${config.xdg.configHome}/claude";
+      PI_CODING_AGENT_DIR = "${config.xdg.configHome}/pi";
+      CODEX_HOME = "${config.xdg.configHome}/codex";
       CUDA_CACHE_PATH = "${config.xdg.cacheHome}/nv";
       DOCKER_CONFIG = "${config.xdg.configHome}/docker";
       DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
@@ -30,7 +32,6 @@
       HEX_HOME = "${config.xdg.cacheHome}/hex";
       NPM_CONFIG_CACHE = "${config.xdg.cacheHome}/npm";
       NPM_CONFIG_USERCONFIG = "${config.xdg.configHome}/npm/npmrc";
-      WINEPREFIX = "${config.xdg.dataHome}/wine";
     };
     sessionPath = [
       "$HOME/.local/bin"
@@ -76,8 +77,6 @@
       pkgs.socat
       pkgs.mpc
       pkgs.xwayland-satellite
-      pkgs.proton-vpn-cli
-      pkgs.proton-pass-cli
       pkgs.wl-clipboard
       pkgs.docker-compose
       pkgs.kubectl
@@ -99,9 +98,8 @@
       pkgs.wine
       pkgs.dua
       inputs.llm-agents.packages.${system}.claude-code
-      (inputs.llm-agents.packages.${system}.claude-desktop.override {
-        commandLineArgs = "--password-store=gnome-libsecret";
-      })
+      inputs.llm-agents.packages.${system}.codex
+      inputs.llm-agents.packages.${system}.pi
     ];
   };
 
@@ -132,7 +130,6 @@
   };
 
   stylix.targets.neovim.enable = false;
-  stylix.targets.wayprompt.enable = false;
 
   gtk.gtk2.configLocation = "${config.xdg.configHome}/gtk-2.0/gtkrc";
 
@@ -175,10 +172,10 @@
         disable-ccid = true;
       };
     };
-    # taskwarrior = {
-    #   enable = true;
-    #   package = pkgs.taskwarrior3;
-    # };
+    taskwarrior = {
+      enable = true;
+      package = pkgs.taskwarrior3;
+    };
     yazi.enable = true;
     btop.enable = true;
     k9s.enable = true;
@@ -212,11 +209,12 @@
           key = "06CEA7F23ADCA705";
         };
         diff.tool = "delta";
-        revsets.git.sign-on-push = "~signed() & mine()";
+        revsets.git-sign-on-push = "~signed() & mine()";
         remotes.origin.auto-track-bookmarks = "glob:*";
       };
     };
     jjui.enable = true;
+    mpv.enable = true;
     neovim = {
       enable = true;
       defaultEditor = true;
